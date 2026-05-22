@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CheckPrint Pro — The Station Payroll</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+        <rect width="48" height="48" rx="10" fill="#1a2744"/>
+        <rect x="6" y="14" width="36" height="22" rx="3" stroke="#c9952a" stroke-width="2"/>
+        <path d="M6 20h36" stroke="#c9952a" stroke-width="2"/>
+        <rect x="10" y="25" width="8" height="2" rx="1" fill="#c9952a"/>
+        <rect x="20" y="25" width="6" height="2" rx="1" fill="#c9952a" opacity="0.5"/>
+        <rect x="10" y="29" width="14" height="2" rx="1" fill="#c9952a" opacity="0.3"/>
+      </svg>
+    </div>
+    <h1>CheckPrint Pro</h1>
+    <p class="login-sub">The Station Payroll Management</p>
+    <button class="btn-google" onclick="signInWithGoogle()">
+      <svg width="20" height="20" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+      </svg>
+      Sign in with Google
+    </button>
+    <p class="login-note">Owner access only · Secured by Firebase Auth</p>
+  </div>
+</div>
+
+<!-- MAIN APP (hidden until auth) -->
+<div id="appShell" class="app-shell" style="display:none">
+
+  <!-- SIDEBAR NAV -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <svg width="28" height="28" viewBox="0 0 48 48" fill="none">
+        <rect width="48" height="48" rx="8" fill="#1a2744"/>
+        <rect x="6" y="14" width="36" height="22" rx="3" stroke="#c9952a" stroke-width="2"/>
+        <path d="M6 20h36" stroke="#c9952a" stroke-width="2"/>
+        <rect x="10" y="25" width="8" height="2" rx="1" fill="#c9952a"/>
+      </svg>
+      <div>
+        <div class="brand-name">CheckPrint <span>Pro</span></div>
+        <div class="brand-sub">The Station</div>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Payroll</div>
+    <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" data-page="print" onclick="navigate('print')">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>
+      Print Checks
+    </a>
+    <a class="nav-item" data-page="register" onclick="navigate('register')">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Check Register
+    </a>
+
+    <div class="nav-section-label">People</div>
+    <a class="nav-item" data-page="employees" onclick="navigate('employees')">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Employees
+    </a>
+    <a class="nav-item" data-page="ytd" onclick="navigate('ytd')">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      YTD & Reports
+    </a>
+
+    <div class="nav-section-label">System</div>
+    <a class="nav-item" data-page="settings" onclick="navigate('settings')">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </a>
+    <a class="nav-item" data-page="audit" onclick="navigate('audit')">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Audit Log
+    </a>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <img id="userAvatar" src="" alt="" width="28" height="28">
+        <div class="user-info">
+          <div id="userName" class="user-name"></div>
+          <div class="user-role">Owner</div>
+        </div>
+      </div>
+      <button class="btn-signout" onclick="signOut()" title="Sign out">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- PAGE CONTENT -->
+  <main class="main-content">
+    <div id="page-dashboard" class="page active"></div>
+    <div id="page-print" class="page"></div>
+    <div id="page-register" class="page"></div>
+    <div id="page-employees" class="page"></div>
+    <div id="page-ytd" class="page"></div>
+    <div id="page-settings" class="page"></div>
+    <div id="page-audit" class="page"></div>
+  </main>
+
+</div>
+
+<!-- MODAL BACKDROP -->
+<div id="modalBackdrop" class="modal-backdrop" onclick="closeModal()"></div>
+<div id="modalContainer" class="modal-container"></div>
+
+<!-- TOAST -->
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- FIREBASE SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+<!-- PDF.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<!-- App modules -->
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/db.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/check-renderer.js"></script>
+<script src="js/pages/dashboard.js"></script>
+<script src="js/pages/print.js"></script>
+<script src="js/pages/register.js"></script>
+<script src="js/pages/employees.js"></script>
+<script src="js/pages/ytd.js"></script>
+<script src="js/pages/settings.js"></script>
+<script src="js/pages/audit.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
