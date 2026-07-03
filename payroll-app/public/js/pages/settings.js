@@ -3,7 +3,15 @@
 // ═══════════════════════════════════════
 
 async function renderSettingsPage() {
-  const s = AppState.settings;
+  let s = AppState.settings;
+  try {
+    s = await getSettings();
+    AppState.settings = s;
+  } catch (err) {
+    console.error("Failed to load latest settings from Firestore:", err);
+    showToast("Error loading latest settings: " + err.message, "error");
+  }
+
   const el = document.getElementById('page-settings');
   el.innerHTML = `
     <div class="page-header">
@@ -102,45 +110,75 @@ async function renderSettingsPage() {
 }
 
 async function saveAllSettings() {
-  const data = {
-    companyName:   document.getElementById('s-companyName').value.trim(),
-    companyAddr1:  document.getElementById('s-companyAddr1').value.trim(),
-    companyAddr2:  document.getElementById('s-companyAddr2').value.trim(),
-    companyPhone:  document.getElementById('s-companyPhone').value.trim(),
-    ein:           document.getElementById('s-ein').value.trim(),
-    bankName:      document.getElementById('s-bankName').value.trim(),
-    bankCity:      document.getElementById('s-bankCity').value.trim(),
-    routingNum:    document.getElementById('s-routingNum').value.trim(),
-    accountNum:    document.getElementById('s-accountNum').value.trim(),
-    fractionCode:  document.getElementById('s-fractionCode').value.trim(),
-    nextCheckNum:  parseInt(document.getElementById('s-nextCheckNum').value)||10001,
-    defaultMemo:   document.getElementById('s-defaultMemo').value.trim(),
-    signatoryName: document.getElementById('s-signatoryName').value.trim(),
-    layout:        document.getElementById('s-layout').value,
-  };
-  await saveSettings(data);
-  await logAudit('system', 'Settings updated', '');
+  const saveBtn = document.querySelector('#page-settings .btn-primary');
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving…';
+  }
+
+  try {
+    const data = {
+      companyName:   document.getElementById('s-companyName').value.trim(),
+      companyAddr1:  document.getElementById('s-companyAddr1').value.trim(),
+      companyAddr2:  document.getElementById('s-companyAddr2').value.trim(),
+      companyPhone:  document.getElementById('s-companyPhone').value.trim(),
+      ein:           document.getElementById('s-ein').value.trim(),
+      bankName:      document.getElementById('s-bankName').value.trim(),
+      bankCity:      document.getElementById('s-bankCity').value.trim(),
+      routingNum:    document.getElementById('s-routingNum').value.trim(),
+      accountNum:    document.getElementById('s-accountNum').value.trim(),
+      fractionCode:  document.getElementById('s-fractionCode').value.trim(),
+      nextCheckNum:  parseInt(document.getElementById('s-nextCheckNum').value)||10001,
+      defaultMemo:   document.getElementById('s-defaultMemo').value.trim(),
+      signatoryName: document.getElementById('s-signatoryName').value.trim(),
+      layout:        document.getElementById('s-layout').value,
+    };
+    await saveSettings(data);
+    await logAudit('system', 'Settings updated', '');
+  } catch (error) {
+    console.error('Failed to save settings:', error);
+    showToast('Failed to save settings: ' + error.message, 'error');
+  } finally {
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save All Settings';
+    }
+  }
 }
 
 async function confirmResetYTD() {
   const input = prompt(`Type "RESET ${TAX_YEAR}" to confirm resetting all YTD totals for a new tax year:`);
   if (input !== `RESET ${TAX_YEAR}`) return showToast('Cancelled', 'info');
-  const employees = await getAllEmployees();
-  for (const emp of employees) {
-    await db.collection('employees').doc(emp.id).update({
-      ytdGross: 0, ytdTaxes: 0, ytdNet: 0, ytdHours: 0, checkCount: 0,
-    });
+  
+  try {
+    showToast('Resetting YTD totals…', 'info');
+    const employees = await getAllEmployees();
+    for (const emp of employees) {
+      await db.collection('employees').doc(emp.id).update({
+        ytdGross: 0, ytdTaxes: 0, ytdNet: 0, ytdHours: 0, checkCount: 0,
+      });
+    }
+    await logAudit('system', `YTD totals reset for new tax year`, `${employees.length} employees reset`);
+    showToast(`YTD totals reset for all ${employees.length} employees`, 'success');
+  } catch (error) {
+    console.error('Failed to reset YTD totals:', error);
+    showToast('Failed to reset YTD totals: ' + error.message, 'error');
   }
-  await logAudit('system', `YTD totals reset for new tax year`, `${employees.length} employees reset`);
-  showToast(`YTD totals reset for all ${employees.length} employees`, 'success');
 }
 
 async function confirmClearChecks() {
-  if (!prompt('Type "CLEAR" to delete the entire check register:') === 'CLEAR') return;
-  const snap = await db.collection('checks').get();
-  const batch = db.batch();
-  snap.docs.forEach(d => batch.delete(d.ref));
-  await batch.commit();
-  await logAudit('system', 'Entire check register cleared', `${snap.size} checks deleted`);
-  showToast('Check register cleared', 'info');
+  if (prompt('Type "CLEAR" to delete the entire check register:') !== 'CLEAR') return showToast('Cancelled', 'info');
+  
+  try {
+    showToast('Clearing check register…', 'info');
+    const snap = await db.collection('checks').get();
+    const batch = db.batch();
+    snap.docs.forEach(d => batch.delete(d.ref));
+    await batch.commit();
+    await logAudit('system', 'Entire check register cleared', `${snap.size} checks deleted`);
+    showToast('Check register cleared', 'info');
+  } catch (error) {
+    console.error('Failed to clear check register:', error);
+    showToast('Failed to clear check register: ' + error.message, 'error');
+  }
 }

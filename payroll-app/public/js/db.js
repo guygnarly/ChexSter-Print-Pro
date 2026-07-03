@@ -39,9 +39,13 @@ async function getNextCheckNum() {
 
 async function reserveCheckNumbers(count) {
   const current = await getNextCheckNum();
+  const nextNum = current + count;
   await db.collection('settings').doc('company').set(
-    { nextCheckNum: current + count }, { merge: true }
+    { nextCheckNum: nextNum }, { merge: true }
   );
+  if (AppState && AppState.settings) {
+    AppState.settings.nextCheckNum = nextNum;
+  }
   return current; // first number in the reserved range
 }
 

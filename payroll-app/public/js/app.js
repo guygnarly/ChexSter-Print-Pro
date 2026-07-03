@@ -10,7 +10,13 @@ const AppState = {
 
   async init(user) {
     this.user = user;
-    this.settings = await getSettings();
+    try {
+      this.settings = await getSettings();
+    } catch(e) {
+      console.error("Failed to load settings on startup:", e);
+      showToast("Error loading settings: " + e.message, "error");
+      this.settings = getDefaultSettings();
+    }
   }
 };
 
