@@ -109,7 +109,7 @@ async function reprintCheck(id) {
     memo: check.memo, address: '', address2: '', ssn: '',
     writtenAmount: numberToWords(check.netPay),
   };
-  openPrintWindow(renderCheckHTML(emp, check.checkNum, AppState.settings));
+  openPrintWindow(renderCheckHTML(emp, check.checkNum, AppState.settings, { printVoid: check.status === 'void' }));
   await logAudit('print', `Reprinted check #${check.checkNum} for ${check.empName}`, '');
 }
 

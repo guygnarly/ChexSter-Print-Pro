@@ -2,8 +2,9 @@
 //  Check Renderer
 // ═══════════════════════════════════════
 
-function renderCheckHTML(emp, checkNum, settings) {
+function renderCheckHTML(emp, checkNum, settings, options) {
   const s = settings || AppState.settings;
+  const opts = options || {};
   const writtenAmt = emp.writtenAmount || numberToWords(emp.netPay);
   const displayDate = emp.payDate || new Date().toLocaleDateString('en-US');
   const netFormatted = emp.netPay
@@ -35,6 +36,7 @@ function renderCheckHTML(emp, checkNum, settings) {
   <div class="check-face">
     <div class="check-marble"></div>
     <div class="check-security-bar"></div>
+    ${opts.printVoid ? `<div class="check-void-overlay">VOID</div>` : ''}
     <div class="check-inner">
 
       <div class="check-row1">

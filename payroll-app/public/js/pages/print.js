@@ -6,6 +6,7 @@ let printState = {
   employees: [],
   currentIdx: 0,
   startCheckNum: 10001,
+  printVoid: false,
 };
 
 function renderPrintPage() {
@@ -41,6 +42,15 @@ function renderPrintPage() {
         <!-- Employee Navigator -->
         <div class="card" id="pEmpPanel" style="display:none">
           <div class="card-title" id="pEmpTitle">Employees</div>
+          
+          <div class="switch-container">
+            <span class="switch-label">Print VOID Checks</span>
+            <label class="switch">
+              <input type="checkbox" id="pPrintVoidToggle" ${printState.printVoid ? 'checked' : ''} onchange="handlePrintVoidToggle(this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+
           <div id="pEmpList" style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto"></div>
           <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
             <button class="btn btn-primary btn-sm w-full" onclick="printCurrentCheck()">
@@ -88,6 +98,11 @@ async function handlePrintFile(file) {
     printState.employees = await parsePDF(file);
     printState.currentIdx = 0;
     printState.startCheckNum = await getNextCheckNum();
+    printState.printVoid = false;
+
+    // Reset toggle checkbox in DOM if it exists
+    const toggle = document.getElementById('pPrintVoidToggle');
+    if (toggle) toggle.checked = false;
 
     info.textContent = `✓ ${file.name} — ${printState.employees.length} employee${printState.employees.length!==1?'s':''}`;
     renderPrintEmployeeList();
@@ -101,6 +116,11 @@ async function handlePrintFile(file) {
     info.textContent = `Error: ${e.message}`;
     showToast('Failed to parse PDF: ' + e.message, 'error');
   }
+}
+
+function handlePrintVoidToggle(checked) {
+  printState.printVoid = checked;
+  renderPrintPreview();
 }
 
 function renderPrintEmployeeList() {
@@ -141,7 +161,7 @@ function renderPrintPreview() {
       </div>
     </div>
     <div class="check-preview-wrap" style="overflow-x:auto">
-      ${renderCheckHTML(emp, checkNum, AppState.settings)}
+      ${renderCheckHTML(emp, checkNum, AppState.settings, { printVoid: printState.printVoid })}
     </div>`;
 }
 
@@ -149,17 +169,17 @@ async function printCurrentCheck() {
   const emp = printState.employees[printState.currentIdx];
   if (!emp) return showToast('No employee selected', 'error');
   const checkNum = printState.startCheckNum + printState.currentIdx;
-  openPrintWindow(renderCheckHTML(emp, checkNum, AppState.settings));
-  await logAudit('print', `Printed check #${checkNum} for ${emp.name}`, `Net: $${emp.netPay}`);
+  openPrintWindow(renderCheckHTML(emp, checkNum, AppState.settings, { printVoid: printState.printVoid }));
+  await logAudit('print', `Printed check #${checkNum} for ${emp.name}${printState.printVoid ? ' (VOID)' : ''}`, `Net: $${emp.netPay}`);
 }
 
 async function printAllChecks() {
   if (!printState.employees.length) return showToast('No employees loaded', 'error');
   const checksHTML = printState.employees.map((emp, i) =>
-    renderCheckHTML(emp, printState.startCheckNum + i, AppState.settings)
+    renderCheckHTML(emp, printState.startCheckNum + i, AppState.settings, { printVoid: printState.printVoid })
   ).join('');
   openPrintWindow(checksHTML);
-  await logAudit('print', `Printed all ${printState.employees.length} checks`, `Run starting at #${printState.startCheckNum}`);
+  await logAudit('print', `Printed all ${printState.employees.length} checks${printState.printVoid ? ' (VOID)' : ''}`, `Run starting at #${printState.startCheckNum}`);
 }
 
 async function commitPayrollRun() {

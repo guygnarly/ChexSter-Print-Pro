@@ -638,6 +638,83 @@ tbody td { padding: 10px 14px; color: var(--text); vertical-align: middle; }
 .empty-msg { text-align: center; padding: 48px 20px; color: var(--text-dim); font-size: 13px; }
 .empty-msg h3 { font-size: 16px; color: var(--text-muted); margin-bottom: 8px; }
 
+
+/* Check Void Overlay */
+.check-void-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-10deg);
+  font-size: 80px;
+  font-weight: 900;
+  color: rgba(220, 38, 38, 0.18);
+  border: 10px dashed rgba(220, 38, 38, 0.18);
+  padding: 15px 40px;
+  border-radius: 16px;
+  text-transform: uppercase;
+  letter-spacing: 12px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 100;
+  white-space: nowrap;
+}
+
+/* Custom Switch Toggle */
+.switch-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border-light);
+  background: var(--surface2);
+  margin-bottom: 12px;
+}
+.switch-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  user-select: none;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 20px;
+}
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: var(--border-light);
+  transition: 0.2s;
+  border-radius: 20px;
+}
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 14px;
+  width: 14px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.2s;
+  border-radius: 50%;
+}
+.switch input:checked + .slider {
+  background-color: var(--amber);
+}
+.switch input:checked + .slider:before {
+  transform: translateX(20px);
+}
+
 /* ── PRINT ── */
 @media print {
   body { background: white; }
